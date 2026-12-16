@@ -1,37 +1,8 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
 .venv/
-
-# Jupyter
+venv/
+.pytest_cache/
 .ipynb_checkpoints/
-*.ipynb
-
-# Data (large files)
-data/raw/*.csv
-data/processed/*.csv
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-
-# Models
-models/*.pkl
-models/*.joblib
-
-# Reports
-reports/figures/*.png
-reports/figures/*.pdf
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+data/processed/
 .DS_Store
-Thumbs.db

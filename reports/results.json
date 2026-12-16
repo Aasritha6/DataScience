@@ -1,0 +1,158 @@
+{
+  "period": [
+    "2008-01-02",
+    "2026-12-16"
+  ],
+  "test_days": 3003,
+  "spike_rate": 0.1482,
+  "overall": {
+    "baseline: vol percentile": {
+      "auc": 0.783,
+      "avg_precision": 0.467,
+      "base_rate": 0.148,
+      "recall@20%": 0.587,
+      "precision@20%": 0.434,
+      "brier": null
+    },
+    "logistic (vol only)": {
+      "auc": 0.795,
+      "avg_precision": 0.474,
+      "base_rate": 0.148,
+      "recall@20%": 0.589,
+      "precision@20%": 0.436,
+      "brier": 0.111
+    },
+    "logistic (all)": {
+      "auc": 0.813,
+      "avg_precision": 0.438,
+      "base_rate": 0.148,
+      "recall@20%": 0.533,
+      "precision@20%": 0.394,
+      "brier": 0.105
+    },
+    "gradient boosting (all)": {
+      "auc": 0.778,
+      "avg_precision": 0.384,
+      "base_rate": 0.148,
+      "recall@20%": 0.499,
+      "precision@20%": 0.369,
+      "brier": 0.112
+    }
+  },
+  "leaky_target_auc": {
+    "baseline: vol percentile": 0.876,
+    "logistic (vol only)": 0.964,
+    "logistic (all)": 0.965,
+    "gradient boosting (all)": 0.961
+  },
+  "per_year_auc": [
+    {
+      "year": 2014,
+      "positives": 4,
+      "logistic (vol only)": 0.751,
+      "logistic (all)": 0.837,
+      "gradient boosting (all)": 0.454,
+      "baseline: vol percentile": 0.591
+    },
+    {
+      "year": 2015,
+      "positives": 22,
+      "logistic (vol only)": 0.827,
+      "logistic (all)": 0.857,
+      "gradient boosting (all)": 0.782,
+      "baseline: vol percentile": 0.789
+    },
+    {
+      "year": 2016,
+      "positives": 24,
+      "logistic (vol only)": 0.696,
+      "logistic (all)": 0.79,
+      "gradient boosting (all)": 0.783,
+      "baseline: vol percentile": 0.627
+    },
+    {
+      "year": 2018,
+      "positives": 51,
+      "logistic (vol only)": 0.79,
+      "logistic (all)": 0.849,
+      "gradient boosting (all)": 0.772,
+      "baseline: vol percentile": 0.663
+    },
+    {
+      "year": 2019,
+      "positives": 23,
+      "logistic (vol only)": 0.841,
+      "logistic (all)": 0.814,
+      "gradient boosting (all)": 0.826,
+      "baseline: vol percentile": 0.618
+    },
+    {
+      "year": 2020,
+      "positives": 92,
+      "logistic (vol only)": 0.765,
+      "logistic (all)": 0.527,
+      "gradient boosting (all)": 0.762,
+      "baseline: vol percentile": 0.784
+    },
+    {
+      "year": 2021,
+      "positives": 23,
+      "logistic (vol only)": 0.558,
+      "logistic (all)": 0.767,
+      "gradient boosting (all)": 0.685,
+      "baseline: vol percentile": 0.521
+    },
+    {
+      "year": 2022,
+      "positives": 129,
+      "logistic (vol only)": 0.694,
+      "logistic (all)": 0.716,
+      "gradient boosting (all)": 0.597,
+      "baseline: vol percentile": 0.606
+    },
+    {
+      "year": 2023,
+      "positives": 3,
+      "logistic (vol only)": 0.785,
+      "logistic (all)": 0.872,
+      "gradient boosting (all)": 0.843,
+      "baseline: vol percentile": 0.725
+    },
+    {
+      "year": 2024,
+      "positives": 13,
+      "logistic (vol only)": 0.52,
+      "logistic (all)": 0.665,
+      "gradient boosting (all)": 0.565,
+      "baseline: vol percentile": 0.435
+    },
+    {
+      "year": 2025,
+      "positives": 39,
+      "logistic (vol only)": 0.78,
+      "logistic (all)": 0.871,
+      "gradient boosting (all)": 0.864,
+      "baseline: vol percentile": 0.736
+    },
+    {
+      "year": 2026,
+      "positives": 22,
+      "logistic (vol only)": 0.743,
+      "logistic (all)": 0.823,
+      "gradient boosting (all)": 0.777,
+      "baseline: vol percentile": 0.679
+    }
+  ],
+  "importance_top10": {
+    "vix_pctile": 0.2497,
+    "spy_range_vol_10d": 0.0348,
+    "spy_ret_63d": 0.028,
+    "spy_vol_10d": 0.0171,
+    "spy_dist_ma50": 0.0117,
+    "spy_ret_21d": 0.0095,
+    "vix_change_5d": 0.0081,
+    "spy_ret_5d": 0.0058,
+    "tlt_vol_21d": 0.0057,
+    "uso_ret_21d": 0.0035
+  }
+}

@@ -1,193 +1,110 @@
-# Project SYNAPSE
+# SYNAPSE: early warning for S&P 500 volatility spikes
 
-## Semantic Drift Detection in Financial Markets
+Can market data available today tell us that the next week will be unusually volatile?
+This project predicts whether SPY's realized volatility over the next 5 trading days will
+be above the 80th percentile of everything seen so far, using 29 features from SPY, VIX,
+treasuries, gold, the dollar and oil (2008 to today, about 4,700 trading days).
 
-**A cross-domain early warning system that detects when the *meaning* of financial language shifts — a leading indicator of market volatility regime changes.**
+The honest answer: yes, somewhat, but most of the signal is "volatility clusters", and a
+model has to be compared against that to mean anything.
 
----
+## Results
 
-## The Core Insight
+Walk-forward evaluation, one test year at a time from 2012 to 2026 (2012, 2013 and 2017
+had no spikes under this definition, so they're skipped), about 3,000 test days, 14.8% of
+them spikes. Each model is trained only on data before its test year.
 
-Traditional quantitative finance models the *prices*. We model the *language that precedes the prices*.
+| model | AUC | avg. precision | catches (top 20% alerts) | alert precision |
+|-------|----:|---------------:|-------------------------:|----------------:|
+| baseline: today's 21-day vol percentile, no ML | 0.783 | 0.467 | 58.7% | 43.4% |
+| logistic regression, volatility features only | 0.795 | 0.474 | 58.9% | 43.6% |
+| logistic regression, all features | **0.813** | 0.438 | 53.3% | 39.4% |
+| gradient boosting, all features | 0.778 | 0.384 | 49.9% | 36.9% |
 
-Project SYNAPSE fuses three distinct signal layers:
+- The baseline is strong. "Volatile now, volatile soon" gets an AUC of 0.78 with no model.
+- Adding VIX, trend, drawdown and cross-asset features lifts ranking (AUC +0.03) but not
+  precision; the regularised linear model does better than gradient boosting here, which
+  overfits a problem with only a few hundred positive days per decade.
+- Year to year it varies a lot (`reports/figures/auc_by_year.png`): the best model scores
+  0.85-0.87 in 2015, 2018 and 2025, but 0.53 in 2020, when the COVID crash came out of a
+  calm market, and 0.67 in 2024.
+- The most useful single input is where VIX sits relative to its own history
+  (permutation importance, 2020 onward).
 
-1. **Market Microstructure** — Technical indicators, cross-asset correlations, volatility regimes
-2. **Topological Geometry** — Manifold learning on market states, network topology of asset relationships, persistence homology
-3. **Semantic Drift** — How the *meaning* of financial narratives changes before crises (simulated with realistic NLP)
+![risk score against actual spikes](reports/figures/risk_vs_spikes.png)
 
-The hypothesis: **semantic drift in financial discourse is a leading indicator of volatility regime changes**, detectable 5-21 days before realized volatility spikes.
+## The bug this version fixes
 
----
+An earlier version of this project reported **AUC 0.917**. That number came from a
+mistake in the target:
 
-## Architecture
-
-```
-project-synapse/
-├── data/
-│   ├── raw/              # Real market data (SPY, VIX, GLD, TLT, DXY, CPER, USO)
-│   ├── processed/        # Feature matrices, predictions, backtest results
-│   └── synthetic/        # Simulated narrative corpora
-├── src/
-│   ├── data_pipeline.py           # Multi-asset ingestion & 127 technical features
-│   ├── topological_analysis.py    # Isomap manifolds, network graphs, persistence
-│   ├── semantic_drift.py          # NLP simulation & semantic drift metrics
-│   ├── model.py                   # Regime-aware ensemble (RF + GB + LR)
-│   ├── visualizations.py          # Publication-quality figures
-│   └── main.py                    # End-to-end pipeline runner
-├── notebooks/            # Jupyter notebooks for exploration
-├── models/               # Serialized model artifacts
-├── reports/
-│   └── figures/          # 6 publication-quality visualizations
-├── app/                  # Streamlit dashboard (future)
-├── requirements.txt
-└── README.md
-```
-
----
-
-## Key Features
-
-### 1. Topological Market Analysis
-- **Isomap embedding** of 155-dimensional market state vectors into 3D manifold
-- **Boundary detection** — identifies when market enters unexplored regions of state space
-- **Persistence homology** — tracks topological stability of market structure over time
-- **Cross-asset network** — dynamic correlation networks with clustering, density, eigenvalue dispersion
-- **Information flow** — Granger-causality-style driver detection across asset classes
-
-### 2. Semantic Drift Detection
-- Simulates realistic financial narratives (calm/stress/recovery regimes)
-- **TF-IDF + SVD** baseline embedding
-- Tracks 8 semantic dimensions: uncertainty, fear, optimism, caution, urgency, complexity, institutional, structural
-- Measures: drift score, narrative coherence, lexical diversity, complexity index
-
-### 3. Regime-Aware Ensemble Model
-- Separate Random Forest, Gradient Boosting, and Logistic Regression models per volatility regime
-- **Time-series cross-validation** (5-fold walk-forward)
-- Class-balanced training for rare crisis events
-
----
-
-## Performance
-
-| Metric | Value |
-|--------|-------|
-| Mean AUC | **0.917** (±0.048) |
-| Mean Average Precision | **0.596** |
-| Mean F1 | **0.202** |
-
-*Note: F1 is conservative due to class imbalance (13% positive rate). AUC is the primary metric.*
-
-### Top Predictive Features
-1. `spy_close_vol_5d` — 5-day realized volatility (33.3% importance)
-2. `spy_close_vol_10d` — 10-day realized volatility (3.7%)
-3. `spy_drawdown` — Current drawdown from peak (3.1%)
-4. `spy_close_mom_63d` — 63-day momentum (2.8%)
-5. `vix_close_vol_5d` — VIX volatility-of-volatility (2.8%)
-6. `manifold_y` — Topological manifold coordinate (1.7%)
-
----
-
-## Visualizations
-
-1. **Market Overview** — Multi-asset price action with regime coloring
-2. **Manifold Projection** — 3D Isomap embedding colored by VIX and crisis targets
-3. **Network Topology** — Cross-asset correlation network metrics over time
-4. **Semantic Drift** — Narrative drift scores and word density evolution
-5. **Model Performance** — Prediction timeline, calibration plot, feature importance
-6. **Early Warning Dashboard** — Composite multi-layer risk signals with SPY overlay
-
----
-
-## Installation
-
-```bash
-git clone https://github.com/yourusername/project-synapse.git
-cd project-synapse
-pip install -r requirements.txt
-```
-
-## Usage
-
-### Run Full Pipeline
-```bash
-python src/main.py --target target_vol_spike
-```
-
-### Individual Components
 ```python
-from src.data_pipeline import build_master_dataset
-from src.topological_analysis import extract_topological_features
-from src.semantic_drift import add_semantic_features
-from src.model import train_final_model
-
-# 1. Load & engineer features
-df = build_master_dataset("data/raw", "data/processed/master.csv")
-
-# 2. Add topological features
-df = extract_topological_features(df)
-
-# 3. Add semantic drift features
-df = add_semantic_features(df)
-
-# 4. Train model
-artifacts = train_final_model(df, target_col='target_vol_spike')
+future_vol = returns.shift(-1).rolling(5).std()   # what it did
 ```
 
----
+`shift(-1)` moves returns back by one day, and `rolling(5)` then looks at the *previous*
+five values, so the "future" window is four past returns plus one future return. The
+target was mostly today's 5-day volatility relabelled, which is why `spy_vol_5d` was the
+top feature at 33% importance. The correct forward window is:
 
-## Data Sources
-
-- **Yahoo Finance** — SPY, VIXY, GLD, TLT, UUP, CPER, USO (2 years daily OHLCV)
-- **Simulated NLP** — Financial narrative corpus (production: replace with real news/social media feeds)
-
----
-
-## Research Applications
-
-This project demonstrates several novel techniques:
-
-1. **Topological Data Analysis (TDA)** for financial regime detection
-2. **Cross-domain fusion** of market microstructure + network science + NLP
-3. **Regime-aware machine learning** with time-series validation
-4. **Semantic drift as a financial signal** — a genuinely unexplored research direction
-
-**Potential publication titles:**
-- *"Topological Signatures of Market Instability: A Persistent Homology Approach"*
-- *"Semantic Drift in Financial Narratives as a Leading Indicator of Volatility Regime Changes"*
-- *"The Language of Crisis: NLP-Based Early Warning Systems for Market Stress"*
-
----
-
-## Future Work
-
-- [ ] Replace simulated NLP with real news/social media feeds (Twitter/X, Reddit, Bloomberg)
-- [ ] Add transformer-based embeddings (BERT, FinBERT) for semantic analysis
-- [ ] Implement real-time streaming pipeline with Kafka
-- [ ] Build interactive Streamlit dashboard
-- [ ] Add options market data (skew, term structure)
-- [ ] Expand to crypto and FX markets
-- [ ] Publish research paper
-
----
-
-## License
-
-MIT License — free for research and commercial use.
-
----
-
-## Citation
-
-```bibtex
-@software{synapse2026,
-  title={Project SYNAPSE: Semantic Drift Detection in Financial Markets},
-  author={Data Science Research Lab},
-  year={2026},
-  url={https://github.com/yourusername/project-synapse}
-}
+```python
+future_vol = realized_vol(returns, 5).shift(-5)    # returns t+1 .. t+5
 ```
 
----
+The correlation between current 5-day vol and the "future" vol drops from 0.92 to 0.66
+with the fix. Running the same models on the old target still gives AUC ≈ 0.96, so the
+headline number measured the bug, not the model. The spike threshold also used the
+full-sample 80th percentile, which leaks the future; it now uses an expanding window.
 
-**Built with:** Python, pandas, scikit-learn, matplotlib, numpy, scipy
+The earlier version also had a "semantic drift" layer built from simulated headlines that
+were generated from the same day's VIX, so it could only repeat information already in
+the market data. It's been removed rather than presented as a finding.
+
+## Guarding against leakage
+
+`tests/test_no_leakage.py` checks the things that went wrong before:
+
+- truncating the price history doesn't change any feature value already computed
+  (features only use the past);
+- changing prices more than 5 days after *t* doesn't change the label at *t*, and changing
+  one inside the window does (the target really is the next 5 days, nothing else);
+- the spike threshold at *t* doesn't depend on later data;
+- there's a 5-day gap between each training set and its test year, because the last
+  training labels look 5 days ahead.
+
+## Features (`synapse/features.py`)
+
+- **SPY volatility:** realized vol over 5/10/21/63 days, short/long ratio, Parkinson
+  (high-low) vol, where 21-day vol ranks historically.
+- **SPY trend:** 5/21/63-day returns, drawdown from the 1-year high, RSI, distance from
+  the 50-day average.
+- **VIX:** level, historical percentile, 5-day change, VIX minus realized vol (the
+  premium options traders are charging).
+- **Cross-asset:** 21-day return and vol of TLT, GLD, UUP, USO; rolling SPY-TLT and
+  SPY-gold correlation; the *absorption ratio* (share of variance in the first principal
+  component of the five assets' returns, Kritzman et al. 2011), which rises when
+  everything starts moving together.
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python -m synapse            # uses data/raw/prices.csv, writes reports/
+python -m synapse --refresh  # re-download prices from Yahoo Finance first
+pytest -q
+```
+
+Prices are saved in `data/raw/prices.csv` so results are reproducible without a download.
+`reports/results.json` has every number above, including per-year AUCs.
+
+## Layout
+
+```
+synapse/
+  data.py       download + cache prices
+  features.py   features and the forward target
+  evaluate.py   walk-forward folds, models, baseline, metrics, importance
+  __main__.py   runs everything, writes reports/
+tests/          leakage tests
+reports/        results.json and figures
+```
